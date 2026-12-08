@@ -189,8 +189,9 @@ def transform_series(
 
 
 def coreg(
-        moving: np.ndarray, 
-        fixed: np.ndarray, 
+        moving: np.ndarray,
+        fixed: np.ndarray,
+        spacing: tuple[float, ...] | list[float],
         return_transfo = True,
         return_inverse = False,
         **kwargs,
@@ -199,9 +200,13 @@ def coreg(
     Coregister two 2D images or 3D volumes.
 
     Args:
-        moving (np.ndarray): The moving 2D or 3D image.
-        fixed (np.ndarray): The fixed target image with the same shape as the 
-            moving image. 
+        moving (np.ndarray): The moving 2D or 3D image, with the same shape
+            and grid as the fixed target image.
+        fixed (np.ndarray): The fixed target image, with the same shape
+            and grid as the moving image.
+        spacing (tuple or list of float or int): Physical voxel/pixel spacing
+            in mm along each axis (must match the shared spatial grid of
+            `moving` and `fixed`).
         return_transfo (bool): is True, return the transformations as paths 
             to files on disk. If this is set to False, only the coregistered 
             image is returned and the transformations are deleted on disk.
@@ -232,12 +237,12 @@ def coreg(
         )
     
     # Convert NumPy arrays to ANTs images
-    fixed_ants = ants.from_numpy(fixed)
-    moving_ants = ants.from_numpy(moving)
+    fixed_ants = ants.from_numpy(fixed, spacing=spacing)
+    moving_ants = ants.from_numpy(moving, spacing=spacing)
     if 'mask' in kwargs:
-        kwargs['mask'] = ants.from_numpy(kwargs['mask'])
+        kwargs['mask'] = ants.from_numpy(kwargs['mask'], spacing=spacing)
     if 'moving_mask' in kwargs:
-        kwargs['moving_mask'] = ants.from_numpy(kwargs['moving_mask'])
+        kwargs['moving_mask'] = ants.from_numpy(kwargs['moving_mask'], spacing=spacing)
 
     # Perform registration
     registration = ants.registration(fixed_ants, moving_ants, **kwargs)
@@ -261,7 +266,11 @@ def coreg(
         return coreg, transfo
 
 
-def transform(moving, transfo, interpolator='linear'):
+def transform(
+            moving: np.ndarray,
+            spacing: tuple[float, ...] | list[float],
+            transfo: str | list[str],
+            interpolator: str = 'linear'):
     """
     Transforms an image using a transformation produced by 
     `mdreg.ants.coreg()`.
@@ -269,6 +278,9 @@ def transform(moving, transfo, interpolator='linear'):
     Parameters:
         moving : numpy.ndarray
             The input 2D or 3D image array.
+        spacing (tuple or list of float or int): Physical voxel/pixel spacing
+            in mm along each axis, matching the original spacing passed to
+            `mdreg.ants.coreg()`.
         transfo : str | list
             path or paths to parameter files encoding the transformation 
             from moving to coregistered image 
@@ -285,7 +297,7 @@ def transform(moving, transfo, interpolator='linear'):
             "pip install mdreg[ants] if you want to use these features."
         )
     
-    moving_ants = ants.from_numpy(moving)
+    moving_ants = ants.from_numpy(moving, spacing=spacing)
 
     # Apply transformation
     warped_image_ants = ants.apply_transforms(
@@ -342,5 +354,3 @@ def transform(moving, transfo, interpolator='linear'):
 
 #     # Return as numpy array
 #     return warped_image.numpy()
-
-
