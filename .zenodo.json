@@ -1,0 +1,35 @@
+{
+  "title": "Model-driven image registration",
+  "upload_type": "software",
+  "description": "<p>This Python package serves as an API for a range of model-driven image registration methods <a href=\"https://miblab.org\">miblab.org</a>.</p><ul><li><b>Documentation:</b> <a href=\"https://openmiblab.github.io/docs-mdreg\">openmiblab.github.io/docs-mdreg</a></li><li><b>Source code:</b> <a href=\"https://github.com/openmiblab/pckg-mdreg\">GitHub repository</a></li></ul>",
+  "creators": [
+    {
+      "name": "Sharma, Kanishka",
+      "affiliation": "University of Sheffield"
+    },
+    {
+      "name": "Almeida e Sousa, Joao",
+      "affiliation": "University of Sheffield"
+    },
+    {
+      "name": "Sourbron, Steven",
+      "affiliation": "University of Sheffield"
+    }
+  ],
+  "keywords": ["kidney", "biomarkers", "MRI"],
+  "license": "Apache-2.0",
+  "version": "v0.5.6",
+  "publication_date": "2026-12-17",
+  "related_identifiers": [
+    {
+      "relation": "isSupplementTo",
+      "identifier": "https://github.com/openmiblab/pckg-mdreg"
+    }
+  ],
+  "url": "https://miblab.org",
+  "communities": [
+    {
+      "identifier": "miblab"
+    }
+  ]
+}
